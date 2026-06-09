@@ -1,6 +1,8 @@
-[package]
-name = "orbis"
+[workspace]
+members = ["engine", "sample_game"]
+default-members = ["engine", "sample_game"]
+resolver = "3"
+
+[workspace.package]
 version = "0.1.0"
 edition = "2024"
-
-[dependencies]

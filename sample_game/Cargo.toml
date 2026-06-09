@@ -1,0 +1,8 @@
+[package]
+name = "orbis_sample_game"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+orbis_engine = { path = "../engine" }
+serde = { version = "1", features = ["derive"] }

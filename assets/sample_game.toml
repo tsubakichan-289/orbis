@@ -1,0 +1,4 @@
+title = "Orbis"
+status = "Phase 12 procedural world"
+messages = ["asset loaded", "clean exit"]
+world_seed = 424242

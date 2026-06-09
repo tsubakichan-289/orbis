@@ -22,6 +22,27 @@ The engine must never depend on a specific game implementation.
 
 ---
 
+# Public API Policy
+
+External games should depend on the `orbis_engine` crate root API.
+
+The supported public API is:
+
+* `orbis_engine::run(...)`
+* `Game`
+* `Context`
+* `Frame`
+* `InputEvent`
+* `ResourceManager`
+* `SaveStore` policy, currently provided by `SaveManager`
+* `ChunkCache`
+
+Games should not depend directly on internal implementation modules such as `renderer`, `game_loop`, `asset`, or `input`.
+
+`ratatui` and `crossterm` are engine implementation details. Sample games and external games should not use their types directly for engine rendering or input. Games should read input through `Context` and `InputEvent`, and draw through `Frame`.
+
+---
+
 # Core Design
 
 The engine acts as a runtime environment.
@@ -277,26 +298,22 @@ Example:
 
 ```rust
 trait Game {
-    fn init(&mut self, ctx: &mut Context);
-
-    fn update(
-        &mut self,
-        ctx: &mut Context,
-        input: &[InputEvent]
-    );
-
-    fn render(
-        &self,
-        frame: &mut Frame
-    );
-
-    fn should_quit(&self) -> bool;
+    fn init(&mut self, context: &mut Context) {}
+    fn update(&mut self, context: &mut Context) {}
+    fn render(&mut self, context: &mut Context, frame: &mut Frame) {}
+    fn shutdown(&mut self, context: &mut Context) {}
 }
 ```
 
-The exact API may evolve.
+The engine owns lifecycle order.
 
-The overall structure should remain stable.
+Games own behavior.
+
+Input is available through `Context::input_events()`.
+
+Games request shutdown through `Context::quit()`.
+
+Games draw only through `Frame`.
 
 ---
 
@@ -306,12 +323,12 @@ The engine exposes a Context object.
 
 Responsibilities:
 
-* access resources
-* access timing information
-* access save systems
-* access utility services
+* expose lifecycle state
+* expose tick count
+* expose input events for the current update
+* accept shutdown requests
 
-Context acts as the bridge between engine and game.
+Resources, assets, saves, and caches are explicit engine services that games own and compose as needed.
 
 ---
 
